@@ -4,3 +4,7 @@ dist
 apps/api/prisma/*.db
 .DS_Store
 *.tsbuildinfo
+.env.*
+!.env.example
+!.env.production.example
+backups/

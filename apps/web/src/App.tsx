@@ -18,9 +18,8 @@ import BomPage from "./BomPage";
 import ProductionOrdersPage from "./ProductionOrdersPage";
 import ProductionReceiptsPage from "./ProductionReceiptsPage";
 import ProductionIssuesPage from "./ProductionIssuesPage";
-import { apiJson, type AuthData } from "./api";
+import { API, apiJson, type AuthData } from "./api";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:4000";
 type Health = { status: string; database: string; service?: string };
 const legacyMenu = [
   { label: "Dashboard", icon: LayoutDashboard }, { label: "Production", icon: Factory }, { label: "Production Orders", icon: ClipboardCheck },

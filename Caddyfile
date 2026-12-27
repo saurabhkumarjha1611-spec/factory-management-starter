@@ -1,0 +1,14 @@
+{$APP_DOMAIN} {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    reverse_proxy app:4000 {
+        # Disable response buffering so SSE (/api/chat/events) streams immediately
+        flush_interval -1
+    }
+}
