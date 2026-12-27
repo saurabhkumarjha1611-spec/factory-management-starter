@@ -1,0 +1,12 @@
+BEGIN;
+CREATE TABLE "ProductionMaterialIssue" ("id" TEXT NOT NULL,"issueNumber" TEXT NOT NULL,"orderId" TEXT NOT NULL,"issuedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"actorId" TEXT,"actorName" TEXT,"notes" TEXT,CONSTRAINT "ProductionMaterialIssue_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "ProductionMaterialIssue_issueNumber_key" ON "ProductionMaterialIssue"("issueNumber");
+CREATE INDEX "ProductionMaterialIssue_orderId_createdAt_idx" ON "ProductionMaterialIssue"("orderId","createdAt");
+ALTER TABLE "ProductionMaterialIssue" ADD CONSTRAINT "ProductionMaterialIssue_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "ProductionOrder"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE TABLE "ProductionMaterialIssueLine" ("id" TEXT NOT NULL,"issueId" TEXT NOT NULL,"orderLineId" TEXT NOT NULL,"itemId" TEXT NOT NULL,"materialId" TEXT NOT NULL,"warehouseId" TEXT NOT NULL,"quantityBase" DECIMAL(16,4) NOT NULL,CONSTRAINT "ProductionMaterialIssueLine_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "ProductionMaterialIssueLine_orderLineId_idx" ON "ProductionMaterialIssueLine"("orderLineId");
+ALTER TABLE "ProductionMaterialIssueLine" ADD CONSTRAINT "ProductionMaterialIssueLine_issueId_fkey" FOREIGN KEY ("issueId") REFERENCES "ProductionMaterialIssue"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE TABLE "ProductionMaterialIssueAllocation" ("id" TEXT NOT NULL,"issueLineId" TEXT NOT NULL,"trackingKey" TEXT NOT NULL,"quantityBase" DECIMAL(16,4) NOT NULL,CONSTRAINT "ProductionMaterialIssueAllocation_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "ProductionMaterialIssueAllocation_issueLineId_trackingKey_key" ON "ProductionMaterialIssueAllocation"("issueLineId","trackingKey");
+ALTER TABLE "ProductionMaterialIssueAllocation" ADD CONSTRAINT "ProductionMaterialIssueAllocation_issueLineId_fkey" FOREIGN KEY ("issueLineId") REFERENCES "ProductionMaterialIssueLine"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+COMMIT;

@@ -1,0 +1,1201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGEMENT
+  PRODUCTION
+  QUALITY
+  INVENTORY
+  DISPATCH
+  CLIENT
+}
+
+enum InspectionStatus {
+  ACCEPTED
+  REJECTED
+  PENDING
+}
+
+enum StockMovementType {
+  PRODUCTION_ACCEPTED
+  RESERVATION_RELEASED
+  DISPATCH
+  RETURN
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+}
+
+enum ReservationStatus {
+  ACTIVE
+  PARTIALLY_DISPATCHED
+  COMPLETED
+  CANCELLED
+}
+
+enum WipMovementType {
+  SEND
+  RECEIVE // Accepted material physically received at factory
+  REJECT // Rejected by party; still physically outside
+  REJECT_RETURN // Rejected material physically returned to factory
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  active       Boolean       @default(true)
+  lastLoginAt  DateTime?
+  role         UserRole      @default(PRODUCTION)
+  clientId     String?
+  client       Client?       @relation(fields: [clientId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  auditLogs    AuditLog[]
+  sessions     UserSession[]
+  chatMemberships ChatMember[]
+  chatMessages ChatMessage[]
+  erpDiscussionsCreated ErpDocumentDiscussion[] @relation("ErpDiscussionCreator")
+  erpDiscussionsAssigned ErpDocumentDiscussion[] @relation("ErpDiscussionAssignee")
+  erpDiscussionsResolved ErpDocumentDiscussion[] @relation("ErpDiscussionResolver")
+  erpDiscussionWorkflowEvents ErpDiscussionWorkflowEvent[]
+  erpDiscussionNotifications ErpDiscussionNotification[] @relation("ErpDiscussionNotificationRecipient")
+  erpDiscussionNotificationsSent ErpDiscussionNotification[] @relation("ErpDiscussionNotificationActor")
+  erpDiscussionMemberships ErpDiscussionMember[]
+  erpDiscussionMessages ErpDiscussionMessage[]
+  sentMessages InternalMessage[]
+  receivedMessages InternalMessageRecipient[]
+}
+
+model Product {
+  id              String               @id @default(cuid())
+  code            String               @unique
+  name            String
+  description     String?
+  unit            String               @default("pcs")
+  active          Boolean              @default(true)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  clientLinks     ClientProduct[]
+  planItems       ProductionPlanItem[]
+  production      ProductionEntry[]
+  inspections     QualityInspection[]
+  movements       StockMovement[]
+  reservations    StockReservation[]
+  dispatchItems   DispatchItem[]
+  wipTransactions WipTransaction[]
+}
+
+model Client {
+  id           String             @id @default(cuid())
+  code         String             @unique
+  name         String
+  contact      String?
+  phone        String?
+  email        String?
+  address      String?
+  active       Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  products     ClientProduct[]
+  users        User[]
+  reservations StockReservation[]
+  dispatches   Dispatch[]
+}
+
+model ClientProduct {
+  id        String  @id @default(cuid())
+  clientId  String
+  productId String
+  client    Client  @relation(fields: [clientId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@unique([clientId, productId])
+}
+
+model ProductionPlan {
+  id        String               @id @default(cuid())
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  status    String               @default("DRAFT")
+  revision  Int                  @default(1)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  items     ProductionPlanItem[]
+}
+
+model ProductionPlanItem {
+  id                String            @id @default(cuid())
+  planId            String
+  productId         String
+  targetQty         Decimal           @db.Decimal(14, 3)
+  deadline          DateTime
+  plan              ProductionPlan    @relation(fields: [planId], references: [id])
+  product           Product           @relation(fields: [productId], references: [id])
+  productionEntries ProductionEntry[]
+
+  @@unique([planId, productId])
+}
+
+model ProductionEntry {
+  id             String              @id @default(cuid())
+  productId      String
+  planItemId     String?
+  productionDate DateTime
+  quantity       Decimal             @db.Decimal(14, 3)
+  batchNumber    String?
+  shift          String?
+  notes          String?
+  createdAt      DateTime            @default(now())
+  product        Product             @relation(fields: [productId], references: [id])
+  planItem       ProductionPlanItem? @relation(fields: [planItemId], references: [id])
+  inspections    QualityInspection[]
+}
+
+model QualityInspection {
+  id                String           @id @default(cuid())
+  productionEntryId String
+  productId         String
+  status            InspectionStatus
+  quantity          Decimal          @db.Decimal(14, 3)
+  inspectedAt       DateTime         @default(now())
+  remarks           String?
+  stockMovementId   String?          @unique
+  productionEntry   ProductionEntry  @relation(fields: [productionEntryId], references: [id])
+  product           Product          @relation(fields: [productId], references: [id])
+}
+
+model StockMovement {
+  id        String            @id @default(cuid())
+  productId String
+  type      StockMovementType
+  quantity  Decimal           @db.Decimal(14, 3)
+  reference String?
+  reason    String?
+  createdAt DateTime          @default(now())
+  product   Product           @relation(fields: [productId], references: [id])
+}
+
+model StockReservation {
+  id        String            @id @default(cuid())
+  clientId  String
+  productId String
+  quantity  Decimal           @db.Decimal(14, 3)
+  status    ReservationStatus @default(ACTIVE)
+  reference String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  client    Client            @relation(fields: [clientId], references: [id])
+  product   Product           @relation(fields: [productId], references: [id])
+}
+
+model Dispatch {
+  id           String         @id @default(cuid())
+  clientId     String
+  dispatchDate DateTime       @default(now())
+  documentNo   String?
+  notes        String?
+  createdAt    DateTime       @default(now())
+  client       Client         @relation(fields: [clientId], references: [id])
+  items        DispatchItem[]
+}
+
+model DispatchItem {
+  id         String   @id @default(cuid())
+  dispatchId String
+  productId  String
+  quantity   Decimal  @db.Decimal(14, 3)
+  dispatch   Dispatch @relation(fields: [dispatchId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+}
+
+model FinishingParty {
+  id           String           @id @default(cuid())
+  code         String           @unique
+  name         String
+  contact      String?
+  phone        String?
+  address      String?
+  active       Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  transactions WipTransaction[]
+}
+
+model WipTransaction {
+  id              String          @id @default(cuid())
+  partyId         String
+  productId       String
+  type            WipMovementType
+  quantity        Decimal         @db.Decimal(14, 3)
+  transactionDate DateTime        @default(now())
+  challanNo       String?
+  referenceNo     String?
+  notes           String?
+  createdAt       DateTime        @default(now())
+  party           FinishingParty  @relation(fields: [partyId], references: [id])
+  product         Product         @relation(fields: [productId], references: [id])
+
+  @@index([partyId, productId, transactionDate])
+  @@index([type, transactionDate])
+}
+
+// Raw material and warehouse module. Quantities in the ledger are always stored
+// in each material's base unit; purchase/issue pack units are converted at entry.
+enum InventoryMovementType {
+  PRODUCTION_RECEIPT
+  GRN_ACCEPTED
+  QUALITY_ACCEPTED
+  ISSUE_TO_PRODUCTION
+  RETURN_FROM_PRODUCTION
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+}
+
+model Warehouse {
+  id         String              @id @default(cuid())
+  code       String              @unique
+  name       String
+  location   String?
+  active     Boolean             @default(true)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  movements  InventoryMovement[]
+  grnLines   GoodsReceiptLine[]
+  issueLines MaterialIssueLine[]
+  openingAllocations OpeningTrackingAllocation[]
+}
+
+model Supplier {
+  id                String         @id @default(cuid())
+  code              String         @unique
+  name              String
+  contact           String?
+  phone             String?
+  email             String?
+  address           String?
+  materialsSupplied String?
+  materials         RawMaterial[]
+  active            Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  receipts          GoodsReceipt[]
+}
+
+model MaterialCategory {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  createdAt DateTime      @default(now())
+  materials RawMaterial[]
+}
+
+model RawMaterial {
+  id              String                   @id @default(cuid())
+  code            String                   @unique
+  name            String
+  description     String?
+  categoryId      String?
+  baseUnit        String
+  minimumStock    Decimal                  @default(0) @db.Decimal(16, 4)
+  active          Boolean                  @default(true)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  category        MaterialCategory?        @relation(fields: [categoryId], references: [id])
+  unitConversions MaterialUnitConversion[]
+  movements       InventoryMovement[]
+  grnLines        GoodsReceiptLine[]
+  issueLines      MaterialIssueLine[]
+  supplierId      String?
+  supplier        Supplier?                @relation(fields: [supplierId], references: [id])
+
+  @@index([name])
+}
+
+model MaterialUnitConversion {
+  id           String      @id @default(cuid())
+  materialId   String
+  unitName     String
+  factorToBase Decimal     @db.Decimal(18, 6)
+  material     RawMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([materialId, unitName])
+}
+
+enum GrnStatus {
+  PENDING_QC
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+model GoodsReceipt {
+  id             String             @id @default(cuid())
+  grnNumber      String             @unique
+  status         GrnStatus          @default(PENDING_APPROVAL)
+  qcRequired     Boolean            @default(false)
+  createdById    String?
+  inspectedById  String?
+  approvedById   String?
+  approvedAt     DateTime?
+  rejectedReason String?
+  postedAt       DateTime?
+  supplierId     String
+  invoiceNo      String?
+  receivedAt     DateTime           @default(now())
+  notes          String?
+  createdAt      DateTime           @default(now())
+  supplier       Supplier           @relation(fields: [supplierId], references: [id])
+  revisions      GrnRevision[]
+  lines          GoodsReceiptLine[]
+}
+
+model GoodsReceiptLine {
+  id               String       @id @default(cuid())
+  receiptId        String
+  materialId       String
+  warehouseId      String
+  receivedQuantity Decimal      @db.Decimal(16, 4)
+  purchaseUnit     String
+  conversionFactor Decimal      @db.Decimal(18, 6)
+  unitRate         Decimal      @default(0) @db.Decimal(18, 4)
+  lineValue        Decimal      @default(0) @db.Decimal(18, 4)
+  baseUnitRate     Decimal      @default(0) @db.Decimal(18, 6)
+  acceptedBaseQty  Decimal      @default(0) @db.Decimal(16, 4)
+  rejectedBaseQty  Decimal      @default(0) @db.Decimal(16, 4)
+  pendingBaseQty   Decimal      @default(0) @db.Decimal(16, 4)
+  receipt          GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  material         RawMaterial  @relation(fields: [materialId], references: [id])
+  warehouse        Warehouse    @relation(fields: [warehouseId], references: [id])
+  trackingEntries  GrnTrackingEntry[]
+
+  @@index([materialId, warehouseId])
+}
+
+enum MaterialIssueStatus {
+  PENDING_APPROVAL
+  POSTED
+  REJECTED
+}
+
+model MaterialIssue {
+  fefoOverrideReason String?
+  id          String              @id @default(cuid())
+  issueNumber String              @unique
+  approvalRequired Boolean        @default(false)
+  status      MaterialIssueStatus @default(POSTED)
+  createdById String?
+  approvedById String?
+  approvedAt  DateTime?
+  postedAt    DateTime?
+  rejectedReason String?
+  issueTo     String
+  issuedAt    DateTime            @default(now())
+  purpose     String?
+  createdAt   DateTime            @default(now())
+  lines       MaterialIssueLine[]
+}
+
+model MaterialIssueLine {
+  id              String        @id @default(cuid())
+  issueId         String
+  materialId      String
+  warehouseId     String
+  quantityBase    Decimal       @db.Decimal(16, 4)
+  returnedBaseQty Decimal       @default(0) @db.Decimal(16, 4)
+  issue           MaterialIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  material        RawMaterial   @relation(fields: [materialId], references: [id])
+  warehouse       Warehouse     @relation(fields: [warehouseId], references: [id])
+  trackingAllocations MaterialIssueTrackingAllocation[]
+}
+
+model InventoryMovement {
+  id            String                @id @default(cuid())
+  materialId    String?
+  itemId        String?
+  warehouseId   String
+  type          InventoryMovementType
+  quantityBase  Decimal               @db.Decimal(16, 4)
+  unit          String
+  referenceType String?
+  referenceId   String?
+  referenceNo   String?
+  notes         String?
+  createdAt     DateTime              @default(now())
+  material      RawMaterial?          @relation(fields: [materialId], references: [id])
+  warehouse     Warehouse             @relation(fields: [warehouseId], references: [id])
+
+  item          ItemMaster? @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([itemId, warehouseId, createdAt])
+  @@index([materialId, warehouseId, createdAt])
+  @@index([type, createdAt])
+}
+
+// Opaque session tokens are never stored directly; only their SHA-256 hashes.
+model UserSession {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Unified SAP Business One-inspired Item Master. Existing operational tables
+// continue to reference their legacy IDs until each module is migrated.
+enum ItemKind {
+  RAW_MATERIAL
+  PACKAGING
+  CONSUMABLE
+  SEMI_FINISHED
+  FINISHED_GOOD
+  SERVICE
+}
+
+enum ItemTrackingMethod {
+  NONE
+  BATCH
+  SERIAL
+}
+
+model ItemMaster {
+  id                  String    @id @default(cuid())
+  code                String    @unique
+  name                String
+  description         String?
+  kind                ItemKind
+  groupName           String?
+  inventoryItem       Boolean   @default(true)
+  purchaseItem        Boolean   @default(true)
+  salesItem           Boolean   @default(false)
+  inventoryUom        String
+  trackingMethod      ItemTrackingMethod @default(NONE)
+  productionQcConfig ProductionQcConfig?
+  shelfLifePolicy Json?
+  shelfLifeAudits ItemShelfLifeAudit[]
+  openingAllocations  OpeningTrackingAllocation[]
+  purchaseUom         String?
+  salesUom            String?
+  preferredSupplierId String?
+  defaultWarehouseId  String?
+  minStock            Decimal   @default(0) @db.Decimal(16, 4)
+  reorderPoint        Decimal   @default(0) @db.Decimal(16, 4)
+  leadTimeDays        Int       @default(0)
+  hsnSac              String?
+  barcode             String?
+  active              Boolean   @default(true)
+  legacyRawMaterialId String?   @unique
+  legacyProductId     String?   @unique
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  inventoryMovements  InventoryMovement[]
+  productionOrders    ProductionOrder[]
+  bomHeaders          BomHeader[] @relation("BomFinishedItem")
+  bomComponents       BomComponent[] @relation("BomComponentItem")
+  uoms                ItemUom[]
+
+  @@index([name])
+  @@index([kind, active])
+}
+
+model ItemUom {
+  id           String     @id @default(cuid())
+  itemId       String
+  unitName     String
+  factorToBase Decimal    @db.Decimal(18, 6)
+  item         ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, unitName])
+}
+
+// Staged opening allocations only. These do not change the inventory ledger.
+// Tracking must not be enforced until GRN, issues, returns and adjustments
+// are integrated and a separate activation migration is deployed.
+model OpeningTrackingAllocation {
+  id          String     @id @default(cuid())
+  itemId      String
+  warehouseId String
+  trackingKey String
+  quantityBase Decimal  @db.Decimal(16, 4)
+  createdAt   DateTime   @default(now())
+  item        ItemMaster @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  warehouse   Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+
+  @@unique([itemId, warehouseId, trackingKey])
+  @@index([itemId, warehouseId])
+}
+
+// Stage 2C-1: GRN provenance and accepted allocations. No new stock movement
+// is created until the existing independent approval transaction posts.
+model GrnTrackingEntry {
+  id               String @id @default(cuid())
+  lineId           String
+  trackingKey      String
+  manufacturedAt   DateTime?
+  expiresAt        DateTime?
+  receivedBaseQty  Decimal @db.Decimal(16, 4)
+  acceptedBaseQty  Decimal @default(0) @db.Decimal(16, 4)
+  line             GoodsReceiptLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+
+  @@unique([lineId, trackingKey])
+}
+
+model PostedGrnTracking {
+  id           String @id @default(cuid())
+  lineId       String
+  itemId       String
+  warehouseId  String
+  trackingKey  String
+  quantityBase Decimal @db.Decimal(16, 4)
+  createdAt    DateTime @default(now())
+
+  @@unique([lineId, trackingKey])
+  @@index([itemId, warehouseId, trackingKey])
+}
+
+// Immutable source-attributed tracking movements. OUT movements are introduced
+// with tracked Material Issue integration; do not infer them from untracked issues.
+model TrackedInventoryLedger {
+  id           String   @id @default(cuid())
+  itemId       String
+  warehouseId  String
+  trackingKey  String
+  movementType String
+  quantityBase Decimal  @db.Decimal(16, 4) // signed: receipts positive, issues negative
+  sourceType   String
+  sourceId     String
+  createdAt    DateTime @default(now())
+
+  @@unique([sourceType, sourceId, trackingKey])
+  @@index([itemId, warehouseId, trackingKey, createdAt])
+}
+
+// Allocation intent is immutable once posted. Returns reference the original issue allocation.
+model MaterialIssueTrackingAllocation {
+  id String @id @default(cuid())
+  issueLineId String
+  trackingKey String
+  quantityBase Decimal @db.Decimal(16,4)
+  returnedBaseQty Decimal @default(0) @db.Decimal(16,4)
+  issueLine MaterialIssueLine @relation(fields: [issueLineId], references: [id], onDelete: Cascade)
+  @@unique([issueLineId, trackingKey])
+}
+
+// Stage 3A: revisioned BOM master. No inventory posting is performed here.
+enum BomRevisionStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum BomIssueMethod {
+  MANUAL
+  BACKFLUSH
+}
+
+enum ResourceQuantityMode {
+  FIXED
+  PROPORTIONAL
+}
+
+enum BomRowType {
+  ITEM
+  RESOURCE
+  TEXT
+  ROUTE_STAGE
+}
+
+model BomHeader {
+  id             String @id @default(cuid())
+  finishedItemId String
+  revision       Int
+  status         BomRevisionStatus @default(DRAFT)
+  baseQuantity   Decimal @db.Decimal(18, 6)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  activatedAt    DateTime?
+  deletedAt      DateTime?
+  deletedById    String?
+  deletedByName  String?
+  deletionReason String? @db.Text
+  finishedItem   ItemMaster @relation("BomFinishedItem", fields: [finishedItemId], references: [id], onDelete: Restrict)
+  components     BomComponent[]
+  productionOrders ProductionOrder[]
+  @@unique([finishedItemId, revision])
+  @@index([finishedItemId, status])
+}
+
+model BomComponent {
+  resourceQuantityMode ResourceQuantityMode @default(FIXED)
+  id           String @id @default(cuid())
+  bomId        String
+  rowType      BomRowType @default(ITEM)
+  itemId       String?
+  code         String?
+  description  String? @db.Text
+  warehouseId  String?
+  quantity     Decimal @db.Decimal(18, 6)
+  unitName     String
+  factorToBase Decimal @db.Decimal(18, 6)
+  unitPrice    Decimal @default(0) @db.Decimal(18, 6)
+  issueMethod  BomIssueMethod @default(MANUAL)
+  sequence     Int
+  bom          BomHeader @relation(fields: [bomId], references: [id], onDelete: Restrict)
+  item         ItemMaster? @relation("BomComponentItem", fields: [itemId], references: [id], onDelete: Restrict)
+  @@unique([bomId, sequence])
+  @@index([itemId])
+}
+
+// Stage 3B: production planning only. Inventory postings are reserved for Stage 3C.
+enum ProductionOrderStatus {
+  PLANNED
+  RELEASED
+  IN_PROGRESS
+  COMPLETED
+  CLOSED
+  CANCELLED
+}
+
+model ProductionOrderCounter {
+  key String @id
+  lastNumber Int @default(0)
+}
+
+model ProductionOrder {
+  mixingPlannedMinutes Int?
+  mixingStartedAt DateTime?
+  mixingEndedAt DateTime?
+  mixingIdleMinutes Int?
+  id String @id @default(cuid())
+  orderNumber String @unique
+  finishedItemId String
+  bomId String
+  bomRevision Int
+  bomBaseQuantity Decimal @db.Decimal(18,6)
+  plannedQuantity Decimal @db.Decimal(18,6)
+  warehouseId String
+  plannedStartAt DateTime?
+  dueAt DateTime?
+  notes String? @db.Text
+  status ProductionOrderStatus @default(PLANNED)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  releasedAt DateTime?
+  startedAt DateTime?
+  completedAt DateTime?
+  closedAt DateTime?
+  cancelledAt DateTime?
+  createdById String?
+  createdByName String?
+  lastActionByName String?
+  cancellationReason String? @db.Text
+  finishedItem ItemMaster @relation(fields:[finishedItemId],references:[id],onDelete:Restrict)
+  bom BomHeader @relation(fields:[bomId],references:[id],onDelete:Restrict)
+  lines ProductionOrderLine[]
+  events ProductionOrderEvent[]
+  materialIssues ProductionMaterialIssue[]
+  receipts ProductionReceipt[]
+  @@index([status, createdAt])
+  @@index([finishedItemId])
+}
+
+model ProductionOrderLine {
+  resourceQuantityMode ResourceQuantityMode @default(FIXED)
+  id String @id @default(cuid())
+  orderId String
+  sequence Int
+  rowType BomRowType
+  itemId String?
+  code String?
+  description String? @db.Text
+  warehouseId String?
+  quantityPerBom Decimal @db.Decimal(18,6)
+  requiredQuantity Decimal @db.Decimal(18,6)
+  unitName String
+  factorToBase Decimal @db.Decimal(18,6)
+  unitPrice Decimal @db.Decimal(18,6)
+  issueMethod BomIssueMethod
+  order ProductionOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+  @@unique([orderId,sequence])
+}
+
+model ProductionOrderEvent {
+  id String @id @default(cuid())
+  orderId String
+  action String
+  fromStatus ProductionOrderStatus?
+  toStatus ProductionOrderStatus
+  comment String? @db.Text
+  actorId String?
+  actorName String?
+  createdAt DateTime @default(now())
+  order ProductionOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+  @@index([orderId,createdAt])
+}
+
+// Stage 3C.1: posted production consumption; immutable issue allocations.
+model ProductionMaterialIssue {
+  id String @id @default(cuid())
+  issueNumber String @unique
+  orderId String
+  order ProductionOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+  issuedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  actorId String?
+  actorName String?
+  notes String? @db.Text
+  lines ProductionMaterialIssueLine[]
+  @@index([orderId,createdAt])
+}
+model ProductionMaterialIssueLine {
+  id String @id @default(cuid())
+  issueId String
+  orderLineId String
+  itemId String
+  materialId String?
+  warehouseId String
+  quantityBase Decimal @db.Decimal(16,4)
+  issue ProductionMaterialIssue @relation(fields:[issueId],references:[id],onDelete:Restrict)
+  allocations ProductionMaterialIssueAllocation[]
+  genealogy ProductionGenealogyLink[]
+  @@index([orderLineId])
+}
+model ProductionMaterialIssueAllocation {
+  id String @id @default(cuid())
+  issueLineId String
+  trackingKey String
+  quantityBase Decimal @db.Decimal(16,4)
+  line ProductionMaterialIssueLine @relation(fields:[issueLineId],references:[id],onDelete:Restrict)
+  @@unique([issueLineId,trackingKey])
+}
+
+model ProductionReceipt {
+  id String @id @default(cuid())
+  receiptNumber String @unique
+  orderId String
+  order ProductionOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+  itemId String
+  itemCode String
+  itemName String
+  warehouseId String
+  warehouseCode String
+  unit String
+  quantityBase Decimal @db.Decimal(16,4)
+  postingDate DateTime
+  createdAt DateTime @default(now())
+  actorId String?
+  actorName String?
+  notes String?
+  allocations ProductionReceiptAllocation[]
+  genealogy ProductionGenealogyLink[]
+  reconciliations GenealogyReconciliation[]
+  qualityInspection ProductionQcInspection?
+  @@index([orderId,createdAt])
+}
+model ProductionReceiptAllocation {
+  id String @id @default(cuid())
+  receiptId String
+  receipt ProductionReceipt @relation(fields:[receiptId],references:[id],onDelete:Restrict)
+  trackingKey String
+  quantityBase Decimal @db.Decimal(16,4)
+  manufacturedAt DateTime
+  expiresAt DateTime?
+  @@unique([receiptId,trackingKey])
+}
+
+model GrnRevision {
+  id String @id @default(cuid())
+  receiptId String
+  number Int
+  status String @default("PENDING")
+  oldInvoice String?
+  oldNotes String?
+  newInvoice String?
+  newNotes String?
+  reason String
+  createdById String
+  createdAt DateTime @default(now())
+  effectiveAt DateTime
+  decidedById String?
+  decidedAt DateTime?
+  rejectionReason String?
+  receipt GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  @@unique([receiptId, number])
+}
+
+// Receipt-level evidence; manual issues are candidates, not allocated consumption.
+model ProductionGenealogyLink {
+  id String @id @default(cuid())
+  receiptId String
+  issueLineId String
+  receipt ProductionReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  issueLine ProductionMaterialIssueLine @relation(fields: [issueLineId], references: [id], onDelete: Restrict)
+  evidence String
+  createdAt DateTime @default(now())
+  @@unique([receiptId, issueLineId])
+  @@index([issueLineId])
+}
+
+model GenealogyReconciliation {
+  id String @id @default(cuid())
+  receiptId String
+  receipt ProductionReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  status String @default("PENDING")
+  issueLineIds String[]
+  evidenceSnapshot Json
+  reason String
+  effectiveAt DateTime
+  createdAt DateTime @default(now())
+  makerId String
+  makerName String
+  decidedAt DateTime?
+  checkerId String?
+  checkerName String?
+  decisionReason String?
+  @@index([receiptId,status])
+  @@index([createdAt])
+}
+
+model ProductionQcSpecification {
+  id String @id @default(cuid())
+  code String
+  revision Int
+  name String
+  kind ItemKind
+  parameters Json
+  createdBy String
+  createdAt DateTime @default(now())
+  configurations ProductionQcConfig[]
+  @@unique([code, revision])
+}
+model ProductionQcConfig {
+  itemId String @id
+  item ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  specificationId String
+  specification ProductionQcSpecification @relation(fields: [specificationId], references: [id])
+  method String
+  approvalRequired Boolean @default(true)
+  updatedBy String
+  updatedAt DateTime @updatedAt
+}
+
+model ProductionQcInspection {
+  id String @id @default(cuid())
+  receiptId String @unique
+  receipt ProductionReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  specificationSnapshot Json
+  method String
+  approvalRequired Boolean
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  results Json?
+  overallResult String?
+  inspectedAt DateTime?
+  recordedAt DateTime?
+  inspectorId String?
+  inspectorName String?
+  disposition Json?
+  decision Json?
+  remarks String?
+  @@index([status, createdAt])
+}
+
+model ItemShelfLifeAudit {
+  id String @id @default(cuid())
+  itemId String
+  item ItemMaster @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  previous Json
+  revised Json
+  reason String
+  actorId String
+  actorName String
+  recordedAt DateTime @default(now())
+  @@index([itemId, recordedAt])
+}
+
+model FefoOverrideAudit {
+ id String @id @default(cuid())
+ document String
+ lineReference String
+ itemId String
+ warehouseId String
+ actorId String
+ actorName String
+ reason String
+ recommended Json
+ selected Json
+ effectiveAt DateTime
+ recordedAt DateTime @default(now())
+ @@index([recordedAt])
+}
+
+
+enum InternalMessagePriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+model InternalMessage {
+  id String @id @default(cuid())
+  senderId String
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  subject String
+  body String
+  priority InternalMessagePriority @default(NORMAL)
+  createdAt DateTime @default(now())
+  parentId String?
+  parent InternalMessage? @relation("MessageReplies", fields: [parentId], references: [id], onDelete: Restrict)
+  replies InternalMessage[] @relation("MessageReplies")
+  recipients InternalMessageRecipient[]
+  @@index([senderId, createdAt])
+  @@index([parentId])
+}
+model InternalMessageRecipient {
+  messageId String
+  userId String
+  message InternalMessage @relation(fields: [messageId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  readAt DateTime?
+  archivedAt DateTime?
+  @@id([messageId, userId])
+  @@index([userId, archivedAt, readAt])
+}
+
+model ChatConversation {
+  id String @id @default(cuid())
+  directKey String? @unique
+  groupName String?
+  groupOwnerId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members ChatMember[]
+  messages ChatMessage[]
+}
+model ChatMember {
+  conversationId String
+  userId String
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  joinedAt DateTime @default(now())
+  muted Boolean @default(false)
+  pinned Boolean @default(false)
+  archived Boolean @default(false)
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+model ChatMessage {
+  id String @id @default(cuid())
+  conversationId String
+  senderId String
+  body String
+  createdAt DateTime @default(now())
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  replyToId String?
+  reads ChatRead[]
+  attachment ChatAttachment?
+  erpDocument Json?
+  @@index([conversationId, createdAt, id])
+}
+
+model ChatRead {
+  messageId String
+  userId String
+  readAt DateTime @default(now())
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Restrict)
+  @@id([messageId, userId])
+  @@index([userId])
+}
+
+model ChatMembershipAudit {
+  id String @id @default(cuid())
+  conversationId String
+  actorId String
+  targetId String
+  action String
+  createdAt DateTime @default(now())
+  @@index([conversationId, createdAt])
+}
+
+model ChatAttachment {
+  messageId String @id
+  name String
+  size Int
+  content Bytes
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Restrict)
+}
+
+
+// E.4B: one canonical discussion per immutable ERP record. The polymorphic
+// document link is resolved and permission-checked in every discussion API.
+enum ErpDiscussionKind {
+  ORDER
+  RECEIPT
+  ISSUE
+  GRN
+  BOM
+  QC
+}
+
+enum ErpDiscussionWorkflowStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum ErpDiscussionWorkflowAction {
+  ASSIGN
+  UNASSIGN
+  START
+  RESOLVE
+  REOPEN
+  ASSIGNEE_REMOVED
+  CREATE
+  MEMBER_ADDED
+  MEMBER_REMOVED
+}
+
+enum ErpDiscussionNotificationPreference {
+  ALL
+  IMPORTANT
+  NONE
+}
+
+enum ErpDiscussionNotificationKind {
+  MESSAGE
+  MENTION
+  ASSIGNED
+  UNASSIGNED
+  INVITED
+  STARTED
+  RESOLVED
+  REOPENED
+}
+
+model ErpDocumentDiscussion {
+  id String @id @default(cuid())
+  kind ErpDiscussionKind
+  documentId String
+  createdById String
+  createdBy User @relation("ErpDiscussionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  workflowStatus ErpDiscussionWorkflowStatus @default(OPEN)
+  workflowVersion Int @default(0)
+  assigneeId String?
+  assignee User? @relation("ErpDiscussionAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  resolvedAt DateTime?
+  resolvedById String?
+  resolvedBy User? @relation("ErpDiscussionResolver", fields: [resolvedById], references: [id], onDelete: Restrict)
+  resolutionNote String?
+  workflowEvents ErpDiscussionWorkflowEvent[]
+  notifications ErpDiscussionNotification[]
+  members ErpDiscussionMember[]
+  messages ErpDiscussionMessage[]
+  @@unique([kind, documentId])
+  @@index([createdById])
+  @@index([assigneeId])
+  @@index([resolvedById])
+}
+
+model ErpDiscussionMember {
+  discussionId String
+  userId String
+  joinedAt DateTime @default(now())
+  notificationPreference ErpDiscussionNotificationPreference @default(ALL)
+  discussion ErpDocumentDiscussion @relation(fields: [discussionId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@id([discussionId, userId])
+  @@index([userId])
+}
+
+model ErpDiscussionMessage {
+  id String @id @default(cuid())
+  discussionId String
+  senderId String
+  requestId String
+  body String
+  mentions Json?
+  notifications ErpDiscussionNotification[]
+  createdAt DateTime @default(now())
+  discussion ErpDocumentDiscussion @relation(fields: [discussionId], references: [id], onDelete: Restrict)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  @@unique([discussionId, senderId, requestId])
+  @@index([discussionId, createdAt, id])
+  @@index([senderId])
+}
+
+
+// E.4D: immutable workflow transition history, scoped to the discussion.
+model ErpDiscussionWorkflowEvent {
+  id String @id @default(cuid())
+  discussionId String
+  actorId String
+  action ErpDiscussionWorkflowAction
+  previousStatus ErpDiscussionWorkflowStatus
+  nextStatus ErpDiscussionWorkflowStatus
+  previousAssigneeId String?
+  nextAssigneeId String?
+  previousAssigneeName String?
+  nextAssigneeName String?
+  targetId String?
+  targetName String?
+  notifications ErpDiscussionNotification[]
+  note String?
+  createdAt DateTime @default(now())
+  discussion ErpDocumentDiscussion @relation(fields: [discussionId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([discussionId, createdAt, id])
+  @@index([actorId])
+}
+
+
+// Private per-recipient delivery/read state. Audit and message history are separate.
+model ErpDiscussionNotification {
+  id String @id @default(cuid())
+  discussionId String
+  recipientId String
+  actorId String
+  kind ErpDiscussionNotificationKind
+  sourceKey String
+  messageId String?
+  workflowEventId String?
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  discussion ErpDocumentDiscussion @relation(fields: [discussionId], references: [id], onDelete: Restrict)
+  recipient User @relation("ErpDiscussionNotificationRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+  actor User @relation("ErpDiscussionNotificationActor", fields: [actorId], references: [id], onDelete: Restrict)
+  message ErpDiscussionMessage? @relation(fields: [messageId], references: [id], onDelete: Restrict)
+  workflowEvent ErpDiscussionWorkflowEvent? @relation(fields: [workflowEventId], references: [id], onDelete: Restrict)
+  @@unique([recipientId, sourceKey])
+  @@index([recipientId, createdAt, id])
+  @@index([recipientId, readAt, discussionId])
+  @@index([discussionId, recipientId])
+  @@index([actorId])
+  @@index([messageId])
+  @@index([workflowEventId])
+}

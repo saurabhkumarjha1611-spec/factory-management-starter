@@ -1,0 +1,19 @@
+.ts-discussion-unread{display:inline-flex;align-items:center;padding:2px 7px;background:#dcebe3;color:#245f49;font-size:11px;font-weight:650;border-radius:12px;white-space:nowrap}
+.ts-notification-center .ts-notification-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ts-notification-filters label,.ts-discussion-preference{display:grid;gap:4px;font-size:12px;color:#526b60;min-width:0}
+.ts-notification-filters select,.ts-discussion-preference select,.ts-mention-picker input{font:inherit;min-width:0;width:100%;box-sizing:border-box;border:1px solid #c5d5cd;border-radius:6px;background:white;color:#18352c;padding:7px}
+.ts-notification-row.unread{border-left:3px solid #398264;background:#f5faf7}
+.ts-discussion-preferences{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;flex-shrink:0}
+.ts-discussion-preference{flex:1;min-width:155px;max-width:240px}
+.ts-mention-composer{display:grid;gap:6px;flex-shrink:0}
+.ts-mention-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ts-mention-picker{display:grid;gap:6px;max-height:160px;overflow:auto;overscroll-behavior:contain;padding:7px;border:1px solid #d5e1db;border-radius:7px}
+.ts-mention-picker>div{display:flex;flex-wrap:wrap;gap:4px}
+.ts-mention-chip,.ts-discussion-history .ts-mention-chip{display:inline-flex;gap:4px;align-items:center;font:inherit;font-size:11px;font-weight:600;color:#245f49;background:#e2efe7;padding:3px 7px;border-radius:8px;max-width:100%;overflow-wrap:anywhere}
+.ts-mention-chip button{padding:1px 4px!important;border:0!important;background:transparent!important}
+.ts-mention-chip.mentioned-me{background:#fff0d4;color:#774c00}
+.ts-mention-labels{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0}
+.ts-floating-discussion-count{background:#c33127;color:white;border-radius:12px;padding:1px 5px;font-size:11px}
+.ts-notification-host{height:100%;min-height:0;overflow:hidden}
+.ts-notification-host[hidden]{display:none}
+@media(max-width:600px){.ts-notification-center .ts-notification-filters{gap:5px}.ts-notification-filters select{font-size:12px}}

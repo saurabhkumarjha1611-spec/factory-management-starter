@@ -1,0 +1,26 @@
+{
+  "name": "factory-management",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace @factory/api\" \"npm run dev --workspace @factory/web\"",
+    "db:generate": "npm run db:generate --workspace @factory/api",
+    "db:migrate": "npm run db:migrate --workspace @factory/api",
+    "db:studio": "npm run db:studio --workspace @factory/api",
+    "build": "npm run build --workspace @factory/api && npm run build --workspace @factory/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true
+  }
+}

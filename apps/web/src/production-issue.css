@@ -1,0 +1,37 @@
+/* Scoped production issue document styling */
+.production-issue fieldset { min-width: 0; }
+.production-issue label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.production-issue input, .production-issue select, .production-issue textarea { box-sizing: border-box; border: 1px solid #cbd5d1; border-radius: 6px; padding: 8px; font: inherit; color: inherit; background: white; max-width: 100%; }
+.production-issue table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.production-issue th, .production-issue td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #dce5e0; }
+.production-issue th { background: #edf4f0; white-space: nowrap; }
+.production-issue td input { width: 100px; }
+.production-issue td button { border: 1px solid #cbd5d1; border-radius: 6px; padding: 6px; background: white; cursor: pointer; }
+.production-issue textarea { width: 100%; min-height: 70px; margin-bottom: 12px; }
+.production-issue .issue-validation { padding: 12px; margin: 12px 0; border: 1px solid #e7c5a1; border-radius: 6px; color: #854d0e; background: #fffaf2; }
+.production-issue [role=dialog] label { display: flex !important; flex-direction: row; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #dce5e0; }
+
+/* Shared production document controls */
+.production-issue .panel { min-width:0; }
+.production-issue label > input, .production-issue label > select { width:100%; min-height:38px; }
+.production-issue input:focus, .production-issue select:focus, .production-issue textarea:focus { outline:2px solid #78a891; outline-offset:1px; }
+.production-issue tbody tr:hover { background:#f7faf8; }
+.production-issue th { font-weight:700; }
+.production-issue td { font-variant-numeric:tabular-nums; }
+.production-stock-preview { margin:20px 0; padding:16px; border:1px solid #dce5e0; border-radius:8px; }
+.production-stock-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.production-stock-heading h3 { margin:0; }
+
+/* Stage 3C.3A.2: posted document headers */
+.production-doc-header { border:1px solid #dce5e0; border-radius:10px; padding:18px; margin-bottom:20px; background:#f8faf9; }
+.production-doc-title { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid #dce5e0; }
+.production-doc-title h2 { font-size:22px; margin:4px 0 0; color:#183c2e; }
+.production-doc-label,.production-doc-grid dt { display:block; font-size:12px; font-weight:600; color:#52675c; margin-bottom:5px; }
+.production-doc-status { background:#e4f0e8; color:#245d40; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:700; }
+.production-doc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; margin:16px 0 0; }
+.production-doc-grid dd { margin:0; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.production-doc-output { border-top:1px solid #dce5e0; padding-top:16px; grid-template-columns:2fr 1fr 1fr; }
+.production-doc-notes { margin-top:16px; border-top:1px solid #dce5e0; padding-top:12px; }
+.production-doc-notes p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.production-doc-section { font-size:14px; margin:16px 0 8px; }
+@media(max-width:700px) { .production-doc-grid,.production-doc-output { grid-template-columns:1fr; } }

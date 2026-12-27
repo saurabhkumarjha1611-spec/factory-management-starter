@@ -1,0 +1,30 @@
+/* Scoped BOM presentation; no global ERP overrides. */
+.bom-ui .panel {min-width:0;}
+.bom-ui .panel h2 {margin:0 0 12px;font-size:16px;}
+.bom-ui .bom-filters {display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr);gap:16px;margin:12px 0 20px;}
+.bom-ui label {font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:6px;}
+.bom-ui input,.bom-ui select,.bom-ui textarea {box-sizing:border-box;border:1px solid #d2dfd8;border-radius:7px;background:#fff;color:#18332a;padding:9px 10px;font:inherit;min-height:36px;}
+.bom-ui input:focus,.bom-ui select:focus,.bom-ui textarea:focus {outline:2px solid #76a995;outline-offset:1px;}
+.bom-ui table {border-collapse:collapse;font-size:12px;line-height:1.5;}
+.bom-ui table th {background:#eaf1ed;color:#26483b;text-align:left;font-weight:600;padding:12px 10px;white-space:nowrap;}
+.bom-ui table td {padding:12px 10px;border-bottom:1px solid #e0e8e3;vertical-align:middle;}
+.bom-ui table tbody tr:hover {background:#f6f9f7;}
+.bom-ui .bom-register td:nth-child(2),.bom-ui .bom-register td:nth-child(3) {white-space:nowrap;}
+.bom-ui .bom-register td:nth-child(n+4):nth-child(-n+6) {min-width:140px;font-variant-numeric:tabular-nums;}
+.bom-ui .bom-register td:last-child {min-width:170px;}
+.bom-ui .bom-register td:nth-child(7),.bom-ui .bom-register th:nth-child(7),.bom-ui .bom-read-table td:nth-child(8),.bom-ui .bom-read-table td:nth-child(9) {text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.bom-ui .bom-sub {display:block;color:#63776e;font-size:12px;}
+.bom-ui .bom-status {display:inline-block;padding:3px 8px;border-radius:5px;background:#edf0ef;color:#52635b;font-size:11px;font-weight:600;white-space:nowrap;}
+.bom-ui .bom-active {background:#e3f1e8;color:#21634d;}
+.bom-ui .bom-draft {background:#fff3dc;color:#805b14;}
+.bom-ui .bom-pager {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:#63776e;}
+.bom-ui button:disabled {opacity:.45;cursor:not-allowed;}
+.bom-ui .bom-product {margin:0 0 5px;font-size:20px;color:#18332a;}
+.bom-ui .bom-meta {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;background:#f4f8f5;border:1px solid #e0e8e3;border-radius:8px;padding:16px;margin:18px 0;}
+.bom-ui .bom-meta span {display:block;color:#63776e;font-size:12px;margin-bottom:4px;}
+.bom-ui .bom-meta strong {font-size:13px;overflow-wrap:anywhere;}
+.bom-ui .bom-section-title {font-size:14px;margin:20px 0 12px;}
+.bom-ui .bom-cost {max-width:420px;margin:20px 0 20px auto;background:#f4f8f5;border:1px solid #e0e8e3;border-radius:8px;padding:14px;}
+.bom-ui .bom-cost>div {display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;}
+.bom-ui .bom-cost-total {border-top:1px solid #d2dfd8;margin-top:5px;font-weight:700;}
+@media(max-width:650px){.bom-ui .bom-filters{grid-template-columns:1fr;}.bom-ui .bom-pager{justify-content:flex-start;}}

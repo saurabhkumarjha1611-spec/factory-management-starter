@@ -1,0 +1,30 @@
+.ts-discuss-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;align-self:flex-start}
+.ts-chat{position:relative}
+.ts-chat.ts-context-active>aside,.ts-chat.ts-context-active>main{visibility:hidden;pointer-events:none}
+.ts-context-share{position:absolute;inset:0;z-index:12;overflow:auto;background:#fff;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;color:#18352c;overscroll-behavior:contain}
+.ts-context-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ts-context-heading h3{margin:0;font-size:17px}
+.ts-context-heading h3:focus{outline:none}
+.ts-context-share button{font:inherit;color:#245f49;background:white;border:1px solid #c5d5cd;border-radius:7px;padding:7px 10px;cursor:pointer}
+.ts-context-close{display:grid;place-items:center}
+.ts-context-doc{display:flex;align-items:flex-start;gap:10px;padding:12px;background:#eff6f2;border:1px solid #d5e1db;border-radius:9px}
+.ts-context-doc>svg{flex-shrink:0;color:#245f49}
+.ts-context-doc>div{min-width:0;overflow-wrap:anywhere}
+.ts-context-doc strong{display:block;margin:3px 0}
+.ts-context-doc p,.ts-context-instruction,.ts-context-error{margin:0;font-size:13px;line-height:1.5}
+.ts-context-instruction{color:#526b60}
+.ts-context-error{color:#a21d1d}
+.ts-context-tabs{display:flex;gap:6px}
+.ts-context-tabs button{display:flex;justify-content:center;align-items:center;gap:6px;flex:1}
+.ts-context-tabs button[aria-pressed=true]{background:#dcebe3;border-color:#7ea590;font-weight:600}
+.ts-context-search{display:flex;align-items:center;gap:8px}
+.ts-context-recipients{display:grid;gap:6px}
+.ts-context-recipients button{display:flex;align-items:center;text-align:left;gap:10px;padding:9px}
+.ts-context-recipients button:not(:disabled):hover{background:#eff6f2}
+.ts-context-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e4efe9;flex-shrink:0}
+.ts-context-recipients button>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.ts-context-select{font-size:12px}
+.ts-context-pages{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ts-context-cancel{align-self:flex-end}
+@media(max-width:600px){.ts-context-share{padding:12px}.ts-context-select{display:none}}
+@media print{.ts-discuss-button{display:none!important}}

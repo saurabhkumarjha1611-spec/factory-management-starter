@@ -1,0 +1,1 @@
+ALTER TABLE "ProductionQcInspection" ADD COLUMN "results" JSONB, ADD COLUMN "overallResult" TEXT, ADD COLUMN "inspectedAt" TIMESTAMP(3), ADD COLUMN "recordedAt" TIMESTAMP(3), ADD COLUMN "inspectorId" TEXT, ADD COLUMN "inspectorName" TEXT, ADD COLUMN "remarks" TEXT;

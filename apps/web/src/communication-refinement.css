@@ -1,0 +1,28 @@
+/* Stage E.4G: scoped layout overrides; no data or permission changes. */
+#floating-message-panel{box-sizing:border-box;max-height:calc(100dvh - 100px)}
+#floating-message-panel.maximized{position:fixed;inset:8px;width:auto;height:auto;max-height:none}
+#floating-message-panel>header,#floating-message-panel>nav{flex-shrink:0;padding:8px 12px}
+#floating-message-panel .floating-message-content{min-height:0;overflow:auto}
+#floating-message-panel .ts-discussion-hub{min-height:0;overflow:hidden}
+#floating-message-panel .ts-discussion-active{overflow:hidden;gap:6px;padding:8px 12px;min-height:0}
+.ts-discussion-active>.ts-context-heading{flex-shrink:0}
+.ts-discussion-settings{flex:0 1 auto;min-height:0;max-height:36%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+.ts-discussion-settings>*{flex-shrink:0}
+.ts-discussion-settings .ts-context-doc{padding:7px 10px}
+.ts-discussion-settings .ts-workflow-panel{padding:6px 8px}
+.ts-discussion-settings .ts-discussion-preference{max-width:200px}
+#floating-message-panel .ts-discussion-active .ts-discussion-history{min-height:0;flex:1 1 60px;overflow:auto;padding:5px 0}
+#floating-message-panel .ts-discussion-active .ts-mention-composer{flex:0 0 auto;max-height:45%;overflow:auto;gap:4px;border-top:1px solid #d5e1db;padding-top:4px}
+#floating-message-panel .ts-discussion-composer{padding:3px 0 0}
+#floating-message-panel .ts-discussion-composer textarea{min-height:42px;max-height:100px;resize:none}
+#floating-message-panel .ts-discussion-register{gap:6px;padding:10px 12px;overflow:hidden}
+#floating-message-panel .ts-register-filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#floating-message-panel .ts-register-filters input,#floating-message-panel .ts-register-filters select{padding:6px;font-size:12px}
+.ts-register-filter-summary{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0}
+#floating-message-panel .ts-register-filter-summary button{padding:3px 7px;font-size:12px}
+#floating-message-panel .ts-register-list{min-height:0;flex:1 1 0;overflow:auto}
+#floating-message-panel .ts-register-empty{flex:1 0 auto;min-height:65px;padding:8px;gap:4px}
+#floating-message-panel .ts-register-empty p{max-width:420px}
+#floating-message-panel .ts-register-back{padding:5px 12px}
+@media(max-width:600px){#floating-message-panel .ts-register-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:440px){#floating-message-panel .ts-discussion-active,#floating-message-panel .ts-discussion-register{overflow:auto}#floating-message-panel .ts-discussion-settings{max-height:120px;flex-shrink:0}#floating-message-panel .ts-discussion-history,#floating-message-panel .ts-register-list{min-height:70px}#floating-message-panel .ts-mention-composer{max-height:none}}

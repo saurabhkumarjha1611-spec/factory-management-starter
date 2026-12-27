@@ -1,0 +1,28 @@
+.ts-discussion-hub{position:absolute;inset:0;z-index:12;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ts-discussion-mode{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #d5e1db;background:#f6f8f7;flex-shrink:0}
+.ts-discussion-mode button,.ts-discussion-view button{font:inherit;color:#245f49;background:white;border:1px solid #c5d5cd;border-radius:7px;padding:7px 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.ts-discussion-mode button{flex:1}
+.ts-discussion-mode button[aria-pressed=true]{background:#dcebe3;border-color:#7ea590;font-weight:600}
+.ts-discussion-view,.ts-discussion-hub>.ts-context-share{position:relative;inset:auto;z-index:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:10px;padding:12px 16px;overflow:auto;overscroll-behavior:contain}
+.ts-discussion-view .ts-context-heading h3{margin:0}
+.ts-discussion-view>.ts-context-doc{flex-shrink:0}
+.ts-discussion-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex-shrink:0}
+.ts-discussion-view .ts-context-pages{flex-shrink:0}
+.ts-discussion-start{display:grid;justify-items:start;gap:8px;padding:22px 12px;color:#526b60}
+.ts-discussion-start h4,.ts-discussion-start p{margin:0;line-height:1.45}
+.ts-discussion-view .ts-discussion-primary,.ts-discussion-composer button{background:#245f49;color:white;border-color:#245f49}
+.ts-discussion-history{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;overscroll-behavior:contain}
+.ts-discussion-history article{align-self:flex-start;max-width:88%;min-width:0}
+.ts-discussion-history article.own{align-self:flex-end;text-align:right}
+.ts-discussion-history article small{margin:0 0 3px}
+.ts-discussion-history article p{margin:0;background:#eef2f0;padding:9px 12px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.ts-discussion-history article.own p{background:#dcebe3}
+.ts-discussion-view .ts-discussion-composer{padding:8px 0 0;flex-shrink:0;align-items:flex-end}
+.ts-discussion-composer textarea{resize:vertical;min-height:57px;flex:1}
+.ts-discussion-participants{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.ts-discussion-list{display:grid;gap:5px}
+.ts-discussion-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e1e8e4;border-radius:7px;padding:8px}
+.ts-discussion-list>div>span{min-width:0;overflow-wrap:anywhere}
+.ts-discussion-invites{display:grid;gap:8px;border-top:1px solid #d5e1db;padding-top:6px}
+.ts-discussion-invites h4{margin:0}
+@media(max-width:600px){.ts-discussion-view,.ts-discussion-hub>.ts-context-share{padding:10px}.ts-discussion-mode{padding:6px}.ts-discussion-mode button{font-size:12px}.ts-discussion-history article{max-width:96%}}

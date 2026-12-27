@@ -1,0 +1,49 @@
+.gr-page .gr-panel {padding:24px; display:grid; gap:16px; min-width:0;}
+.gr-page .gr-panel h2 {font-size:18px; margin:4px 0;}
+.gr-page .gr-tab[aria-pressed=true] {background:#173d32;color:white;border-color:#173d32;}
+.gr-page .gr-filter {display:grid;gap:6px;max-width:440px;font-size:13px;font-weight:600;}
+.gr-page input:not([type=checkbox]),.gr-page textarea {box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #cbd8d1;border-radius:7px;font:inherit;background:white;color:#172b25;}
+.gr-page .gr-pagination {display:flex;align-items:center;gap:12px;justify-content:flex-end;font-size:13px;flex-wrap:wrap;}
+.gr-page .gr-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:#f2f6f4;border:1px solid #dce6e0;border-radius:8px;padding:16px;}
+.gr-page .gr-summary div {display:grid;gap:5px;overflow-wrap:anywhere;}
+.gr-page .gr-summary small {color:#526b60;}
+.gr-page .gr-summary strong {font-size:14px;}
+.gr-page .gr-form {border-top:1px solid #dce6e0;padding-top:16px;gap:16px;}
+.gr-page .gr-form label {display:grid;gap:6px;font-size:13px;}
+.gr-page .gr-form textarea {min-height:90px;resize:vertical;}
+.gr-page .gr-message {padding:12px;background:#edf4ef;border-radius:6px;}
+.gr-page .bt-table th,.gr-page .bt-table td {padding:12px 14px;vertical-align:top;}
+.gr-page .bt-table td:first-child {font-weight:600;white-space:nowrap;}
+.gr-page button:disabled {opacity:.5;cursor:not-allowed;}
+
+.gr-page .gr-back{width:auto;align-self:flex-start}.gr-dates{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}.gr-dates label,.gr-proposal label{display:grid;gap:6px}.gr-proposal{display:grid;gap:14px;border-top:1px solid #d9e4df;padding-top:18px;margin-top:18px}.gr-proposal textarea{min-height:90px;width:100%}.gr-proposal button{justify-self:start;width:auto}.gr-status{display:inline-block;padding:4px 9px;border-radius:5px;background:#edf1ef;font-weight:600}.gr-pending{background:#fff1d5;color:#805300}.gr-approved{background:#e0f2e7;color:#17603c}.gr-rejected{background:#fbe5e5;color:#982929}.gr-reason{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Compact proposal document; scoped to this module. */
+.gr-page .gr-print {display:flex;flex-direction:column;align-items:stretch;gap:14px;font-size:13px;line-height:1.5;}
+.gr-page .gr-document-title {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.gr-page .gr-document-title h2 {margin:0;font-size:18px;}
+.gr-page .gr-document-title .gr-status {flex:0 0 auto;font-size:12px;line-height:1.4;}
+.gr-page .gr-print .gr-summary {margin:0;padding:12px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+.gr-page .gr-document-section {display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid #dce6e0;border-radius:8px;padding:12px 14px;}
+.gr-page .gr-document-section h3 {font-size:14px;line-height:1.4;margin:0;}
+.gr-page .gr-document-section p {margin:0;}
+.gr-page .gr-document-section .gr-reason {font-size:13px;line-height:1.55;}
+.gr-page .gr-print .gr-proposal {margin:0;padding-top:12px;gap:10px;}
+.gr-page .gr-print .bt-table th,.gr-page .gr-print .bt-table td {padding:9px 10px;}
+@media print {
+  @page {size:A4 portrait;margin:12mm;}
+  body:has(.gr-print),body:has(.gr-print) #root,body:has(.gr-print) .app-shell,body:has(.gr-print) .main {display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important;}
+  body:has(.gr-print) .sidebar,body:has(.gr-print) .topbar,body:has(.gr-print) .gr-page > :not(.gr-print),body:has(.gr-print) .gr-no-print {display:none!important;}
+  body:has(.gr-print) .gr-page,body:has(.gr-print) .gr-print {position:static!important;width:100%!important;max-width:none!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:white!important;visibility:visible!important;}
+  body:has(.gr-print) .gr-print * {visibility:visible!important;}
+  .gr-page .gr-print {display:block;font-size:10pt;color:#111;}
+  .gr-page .gr-print > * {margin-bottom:10px!important;}
+  .gr-page .gr-print .gr-summary {grid-template-columns:repeat(3,minmax(0,1fr));break-inside:avoid;}
+  .gr-page .gr-print .gr-summary strong {font-size:10pt;}
+  .gr-page .gr-document-section {display:block;padding:8px;border-color:#bbb;}
+  .gr-page .gr-document-section h3 {margin-bottom:6px;break-after:avoid;}
+  .gr-page .gr-document-section > div {overflow:visible!important;}
+  .gr-page .gr-print .bt-table {min-width:0;width:100%;table-layout:fixed;font-size:9pt;}
+  .gr-page .gr-print .bt-table td,.gr-page .gr-print .bt-table th {white-space:normal;overflow-wrap:anywhere;padding:6px;}
+  .gr-page .gr-print thead {display:table-header-group;}
+  .gr-page .gr-print tr {break-inside:avoid;}
+}

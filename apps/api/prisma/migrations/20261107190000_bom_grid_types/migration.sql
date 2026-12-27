@@ -1,0 +1,10 @@
+CREATE TYPE "BomRowType" AS ENUM ('ITEM','RESOURCE','TEXT','ROUTE_STAGE');
+ALTER TABLE "BomComponent" ADD COLUMN "rowType" "BomRowType" NOT NULL DEFAULT 'ITEM';
+ALTER TABLE "BomComponent" ADD COLUMN "code" TEXT;
+ALTER TABLE "BomComponent" ADD COLUMN "description" TEXT;
+ALTER TABLE "BomComponent" ADD COLUMN "warehouseId" TEXT;
+ALTER TABLE "BomComponent" ADD COLUMN "unitPrice" DECIMAL(18,6) NOT NULL DEFAULT 0;
+ALTER TABLE "BomComponent" ALTER COLUMN "itemId" DROP NOT NULL;
+UPDATE "BomComponent" c SET "code" = i."code", "description" = i."name" FROM "ItemMaster" i WHERE c."itemId" = i."id";
+CREATE INDEX "BomComponent_warehouseId_idx" ON "BomComponent"("warehouseId");
+ALTER TABLE "BomComponent" ADD CONSTRAINT "BomComponent_warehouseId_fkey" FOREIGN KEY ("warehouseId") REFERENCES "Warehouse"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

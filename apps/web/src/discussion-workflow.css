@@ -1,0 +1,22 @@
+.ts-workflow-panel{flex-shrink:0;display:grid;gap:8px;padding:9px 10px;background:#f8faf9;border:1px solid #d5e1db;border-radius:8px;min-width:0}
+.ts-workflow-summary,.ts-workflow-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.ts-workflow-summary>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ts-workflow-badge{display:inline-flex;align-items:center;white-space:nowrap;font-size:11px;font-weight:650;padding:3px 8px;border-radius:12px;background:#e6efff;color:#24558e}
+.ts-workflow-badge.in_progress{background:#fff1d4;color:#855500}
+.ts-workflow-badge.resolved{background:#dceee2;color:#246147}
+.ts-workflow-assignee{color:#526b60;overflow-wrap:anywhere}
+.ts-workflow-panel button{font-size:12px!important}
+.ts-workflow-expanded,.ts-workflow-edit,.ts-workflow-history{display:grid;gap:8px;min-width:0}
+.ts-workflow-expanded{border-top:1px solid #d5e1db;padding-top:8px}
+.ts-workflow-actions{justify-content:flex-start}
+.ts-workflow-edit label{display:grid;gap:5px;font-size:12px;color:#526b60}
+.ts-workflow-edit textarea,.ts-workflow-edit select{box-sizing:border-box;width:100%;min-width:0;font:inherit;color:#18352c;border:1px solid #c5d5cd;border-radius:7px;background:#fff;padding:8px}
+.ts-workflow-edit textarea{resize:vertical}
+.ts-workflow-history{max-height:250px;overflow:auto;overscroll-behavior:contain}
+.ts-workflow-history article,.ts-workflow-resolution{display:grid;gap:4px;padding:8px;background:#fff;border:1px solid #d5e1db;border-radius:6px;overflow-wrap:anywhere}
+.ts-workflow-history article strong,.ts-workflow-resolution strong{font-size:12px}
+.ts-workflow-history article p,.ts-workflow-resolution p{font-size:13px;margin:0;white-space:pre-wrap}
+.ts-workflow-readonly{margin:0;color:#526b60;font-size:13px;padding:9px;background:#f3f6f4;border-radius:6px}
+.ts-register-workflow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0}
+.ts-register-workflow small{color:#526b60;overflow-wrap:anywhere}
+@media(min-width:650px){.ts-register-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}

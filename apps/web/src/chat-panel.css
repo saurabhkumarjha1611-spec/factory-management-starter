@@ -1,0 +1,136 @@
+.ts-chat-host{height:100%;min-height:0}.ts-chat-host[hidden]{display:none}.ts-chat{display:grid;grid-template-columns:minmax(150px,32%) minmax(0,1fr);height:100%;min-height:0;color:#18352c}.ts-chat aside{background:#f3f7f5;border-right:1px solid #d5e1db;overflow:auto;padding:12px;min-width:0}.ts-chat h3,.ts-chat h4{margin:8px 0}.ts-chat input,.ts-chat textarea{box-sizing:border-box;width:100%;border:1px solid #c5d5cd;border-radius:7px;padding:9px;font:inherit;background:white;color:#18352c}.ts-chat aside>button{display:block;text-align:left;width:100%;border:0;background:transparent;padding:10px 6px;border-radius:6px;cursor:pointer;color:inherit}.ts-chat aside>button:hover,.ts-chat aside>button[aria-pressed=true]{background:#dcebe3}.ts-chat small{display:block;font-size:11px;color:#526b60}.ts-chat aside small,.ts-chat aside b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.ts-chat main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0;margin:0;background:white}.ts-chat main>header{padding:14px;border-bottom:1px solid #d5e1db}.ts-chat-history{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.ts-chat-history article{align-self:flex-start;max-width:85%;min-width:0}.ts-chat-history article.own{align-self:flex-end;text-align:right}.ts-chat-history article div{background:#eef2f0;border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}.ts-chat-history article.own div{background:#dcebe3}.ts-chat form{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid #d5e1db}.ts-chat form button{background:#245f49;color:white;border:0;border-radius:7px;padding:10px;cursor:pointer}.ts-chat button:disabled{opacity:.5;cursor:default}.ts-chat-pages{display:flex;align-items:center;justify-content:space-between}.ts-chat-error{padding:8px;color:#a21d1d}.ts-chat-empty{padding:24px;color:#526b60}.floating-message-panel.maximized{width:calc(100vw - 48px);height:calc(100dvh - 115px)}@media(max-width:600px){.ts-chat{grid-template-columns:minmax(100px,34%) minmax(0,1fr)}.ts-chat aside,.ts-chat-history{padding:6px}.floating-message-panel.maximized{width:calc(100vw - 24px);height:calc(100dvh - 100px)}}
+
+.ts-avatar{display:inline-grid;place-items:center;background:#d2e5da;color:#245f49;border-radius:50%;width:25px;height:25px;margin-right:6px;font-size:10px}.ts-unread{float:right;background:#245f49;color:white;border-radius:12px;padding:2px 6px;font-size:11px}.ts-online,.ts-offline{display:inline-block;width:8px;height:8px;border-radius:50%;background:#929b96}.ts-online{background:#23965b}.ts-typing{padding:4px 14px;font-style:italic}.ts-chat aside>button[aria-pressed=true]{box-shadow:inset 3px 0 #245f49}
+
+.ts-live-status{font-size:10px;font-weight:400;margin-left:8px;color:#dcebe3}.ts-chat-message-wrap{display:contents}.ts-chat-day{align-self:center;font-size:11px;color:#62766d;padding:6px 10px;border-radius:12px;background:#f0f4f1}
+
+.floating-message-panel>header>strong{margin-right:auto}.floating-message-panel>header{justify-content:flex-end;gap:8px}.ts-group-create{display:grid;gap:6px;padding:8px 0}.ts-group-create button,.ts-chat aside>.ts-group-toggle{border:1px solid #c5d5cd;border-radius:6px;background:white;padding:7px;color:#245f49}.ts-chat form button{display:grid;place-items:center;min-width:38px;min-height:38px}
+
+.ts-chat-filters,.ts-chat-actions{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.ts-chat .ts-chat-filters button,.ts-chat .ts-chat-actions button{width:auto;padding:4px 7px;font-size:11px;border:1px solid #c4d5cc;border-radius:5px}.ts-chat-filters button[aria-pressed=true]{background:#dcebe3;color:#245f49}.ts-chat-members{display:grid;gap:4px;max-height:110px;overflow:auto;padding:6px;border-top:1px solid #dcebe3}
+
+.ts-chat-rename{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ts-chat-rename input{min-width:100px;flex:1}
+
+.ts-avatar{position:relative}.ts-avatar i{position:absolute;right:-2px;bottom:-2px;border:1px solid white}.ts-member-admin{display:grid;gap:5px;max-height:150px;overflow:auto}.ts-member-admin div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.ts-chat-members{max-height:220px;overflow:auto}
+
+/* D.3A: bounded conversation layout and independent information/search overlay. */
+.ts-chat{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.ts-chat main{position:relative;overflow:hidden;min-height:0}
+.ts-chat main>header{position:relative;flex:0 0 auto;padding:12px 100px 12px 14px;min-height:58px;box-sizing:border-box}
+.ts-chat main>header>b{display:block;overflow-wrap:anywhere}
+.ts-chat-tools{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.ts-chat-tools button,.ts-overlay-heading button{display:grid;place-items:center;background:white;border:1px solid #c5d5cd;border-radius:6px;color:#245f49;padding:5px;cursor:pointer}
+.ts-chat .ts-chat-actions{position:absolute;right:10px;top:42px;z-index:4;display:grid;background:white;border:1px solid #c5d5cd;border-radius:8px;padding:6px;box-shadow:0 5px 16px #18352c22;min-width:120px}
+.ts-chat .ts-chat-actions button{text-align:left;background:white;padding:8px;font-size:12px}
+.ts-chat-overlay{position:absolute;inset:0;z-index:5;background:white;overflow:auto;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.ts-overlay-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.ts-chat-overlay .ts-chat-members,.ts-chat-overlay .ts-member-admin{max-height:none;overflow:visible;gap:9px}
+.ts-chat-overlay button:not(:disabled){cursor:pointer}
+.ts-chat-overlay .ts-chat-members button,.ts-chat-overlay .ts-chat-pages button{border:1px solid #c5d5cd;background:#f3f7f5;color:#245f49;border-radius:6px;padding:6px 9px;font-size:12px}
+.ts-chat-overlay .ts-member-admin div{padding:8px 0;border-bottom:1px solid #e1e9e4}
+.ts-chat-history{overflow-y:auto;overscroll-behavior:contain}
+.ts-chat aside,.ts-chat-overlay{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a7bdb0 transparent}
+.ts-chat form{flex-shrink:0}.ts-chat form textarea{min-width:0;resize:vertical;max-height:100px}
+.ts-search-result{border-bottom:1px solid #dcebe3;padding:8px 0;overflow-wrap:anywhere}.ts-search-result p{white-space:pre-wrap;margin:6px 0;font-size:13px}
+
+/* D.3B reply, audit and unread presentation */
+.ts-chat-history article{position:relative;overflow:visible}.ts-reply-action{position:absolute;right:4px;top:-19px;opacity:0;background:white;border:1px solid #c5d5cd;border-radius:5px;color:#245f49;cursor:pointer}.ts-chat-history article:hover .ts-reply-action,.ts-reply-action:focus{opacity:1}@media(hover:none){.ts-reply-action{opacity:1}}
+.ts-quote{margin:0 0 6px;padding:6px 9px;border-left:3px solid #699780;background:#e7efea;border-radius:4px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto}.ts-quote b{display:block}.ts-reply-preview{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#edf4ef;border-top:1px solid #c5d5cd;gap:8px}.ts-reply-preview>div{min-width:0}.ts-reply-preview small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ts-reply-preview button{background:white;border:1px solid #c5d5cd;border-radius:5px;color:#245f49}.ts-unread-line{text-align:center;color:#245f49;border-bottom:1px solid #8eaf9d;font-size:12px;margin:8px 0;padding:4px}.ts-audit>div{padding:8px 0;border-bottom:1px solid #dcebe3}.ts-audit small{display:block}.ts-chat-filters{gap:5px!important}.ts-chat-filters button{padding:4px 7px!important;border-radius:6px!important}
+
+/* D.3C: integrated quote, bounded viewport and consistent controls */
+.floating-message-panel:not(.maximized){width:min(850px,calc(100vw - 32px));height:min(650px,calc(100dvh - 110px))}
+.ts-chat-history{scrollbar-width:thin;scrollbar-color:#a7bdb0 transparent}
+.ts-chat .ts-chat-actions button{display:flex;align-items:center;gap:8px;color:#245f49}
+.ts-chat .ts-chat-filters button{background:white;color:#245f49}.ts-chat .ts-chat-filters button[aria-pressed=true]{background:#dcebe3;font-weight:600}
+.ts-chat-history article .ts-message-bubble{padding:9px 12px;min-width:55px}
+.ts-chat-history article .ts-quote{display:block;text-align:left;width:100%;background:#f4f7f5;border:0;border-left:3px solid #699780;border-radius:4px;padding:7px;margin:0 0 7px;color:#245f49;cursor:pointer;font:inherit;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ts-quote span{display:block}.ts-chat-history article:focus{outline:2px solid #699780;outline-offset:3px}
+
+.ts-file-picker{position:relative;display:flex;align-items:center;cursor:pointer;padding:8px;border:1px solid #bfd2c8;border-radius:6px}.ts-file-picker input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.ts-file-preview,.ts-file{padding:8px;overflow-wrap:anywhere;max-width:100%;font-size:12px}.ts-file-preview{border-top:1px solid #bfd2c8}.ts-file{display:block;border:1px solid #bfd2c8;border-radius:6px;background:transparent;color:inherit;text-align:left}
+
+.ts-doc-picker{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid #d2dfd7}.ts-doc-picker input{flex:1;min-width:130px}.ts-doc-picker select,.ts-doc-picker button{border:1px solid #bfd2c7;border-radius:5px;padding:6px;background:#fff;color:#245b47}
+
+/* Stage E.3A: bounded document suggestions and attachment cards */
+.ts-doc-results{display:flex;flex-wrap:wrap;gap:5px;max-height:110px;overflow:auto;flex-basis:100%;min-width:0}
+.ts-doc-results button{border:1px solid #bfd2c7;border-radius:6px;background:#f5faf7;padding:6px 9px;color:#245b47}
+.ts-doc-results small{color:#526b60}
+.ts-message-bubble .ts-file{display:flex;align-items:center;gap:8px;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.ts-file span small{display:block;font-size:11px;margin-top:3px}
+.ts-file-icon{font-size:20px}
+
+/* E.3B: compact composer, distinct file/reference cards and document detail. */
+.ts-chat-history article .ts-message-bubble{min-width:0}
+.ts-body-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.ts-message-bubble .ts-file{width:100%;min-width:0;padding:9px 10px;background:#ffffffb0;gap:9px;border-color:#b7cfc1;cursor:pointer}
+.ts-message-bubble .ts-file + .ts-file,.ts-body-text + .ts-file{margin-top:7px}
+.ts-message-bubble .ts-file>svg{flex-shrink:0;color:#326b53}
+.ts-message-bubble .ts-file .ts-pdf{color:#aa443c}
+.ts-message-bubble .ts-file>span{min-width:0;overflow-wrap:anywhere}
+.ts-message-bubble .ts-file:hover,.ts-message-bubble .ts-file:focus-visible{background:white;outline:1px solid #699780}
+.ts-card-arrow{margin-left:auto}
+.ts-doc-summary{border:1px solid #cfdfd6;border-radius:12px;padding:16px;background:#f6faf7;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.ts-doc-summary h3,.ts-doc-summary p,.ts-doc-summary dl{margin:0}
+.ts-doc-kind{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#326b53}
+.ts-doc-summary dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:13px}
+.ts-doc-summary dt{color:#526b60}.ts-doc-summary dd{margin:0;font-weight:600}
+.ts-chat .ts-doc-open{display:flex;align-items:center;justify-content:center;gap:7px;background:#245f49;border:0;border-radius:7px;color:white;padding:10px;font-weight:600}
+.ts-chat .ts-file-preview{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f6faf7}
+.ts-file-preview button{margin-left:auto}
+.ts-chat form{position:relative;gap:5px;align-items:center;padding:8px}
+.ts-chat form>button[type=button],.ts-chat form>.ts-file-picker{display:grid;place-items:center;padding:6px;box-sizing:border-box;min-width:32px;width:32px;min-height:36px;height:36px;flex:none;border:1px solid #c6d8cd;border-radius:7px;background:white;color:#245f49}
+.ts-chat form>button[aria-expanded=true],.ts-chat form>button[type=button]:hover,.ts-file-picker:hover{background:#e2f0e8}
+.ts-chat form>.ts-file-picker:focus-within{outline:2px solid #699780}
+.ts-chat form textarea{flex:1;min-width:0;padding:7px;resize:none}
+.ts-chat form button[aria-label="Send message"]{min-width:34px;padding:8px;flex:none}
+.ts-chat form .ts-emoji-picker{position:absolute;bottom:100%;left:8px;z-index:4;display:grid;grid-template-columns:repeat(7,minmax(24px,1fr));gap:3px;width:min(260px,calc(100% - 16px));box-sizing:border-box;padding:8px;border:1px solid #bed0c5;border-radius:10px;background:white;box-shadow:0 6px 18px #17362a22}
+.ts-chat form .ts-emoji-picker button{padding:4px;min-width:0;min-height:28px;background:#f4f8f5;color:#245f49;font-size:18px}
+.ts-chat form .ts-emoji-picker button:hover{background:#daeae0}
+@media(max-width:600px){.ts-chat form{flex-wrap:wrap}.ts-chat form textarea{order:-1;flex-basis:100%}.ts-chat form button[aria-label="Send message"]{margin-left:auto}.ts-chat-history article{max-width:95%}.ts-chat-history article .ts-message-bubble{padding:8px}.ts-chat form .ts-emoji-picker{grid-template-columns:repeat(5,minmax(24px,1fr))}}
+.ts-erp-card{display:flex;align-items:stretch;gap:4px;margin:2px 0}
+.ts-erp-card .ts-file{flex:1;margin:0!important}
+.ts-erp-card .ts-card-open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;border:1px solid #b7cfc1;background:#fff;color:#245f49;border-radius:6px;cursor:pointer;flex:none}
+.ts-erp-card .ts-card-open:hover,.ts-erp-card .ts-card-open:focus-visible{background:#f0f8f3;outline:1px solid #699780}
+.ts-erp-card+.ts-file{margin-top:7px}
+
+/* E.3C — conversation-scoped shared content register. */
+.ts-chat-thread{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.ts-chat-thread[hidden]{display:none}
+.ts-shared-tabs{display:flex;align-items:stretch;gap:4px;border-bottom:1px solid #d5e1db;background:#fff;padding:0 10px;flex:0 0 auto}
+.ts-shared-tabs button{padding:10px 12px 8px;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#526b60;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.ts-shared-tabs button[aria-pressed=true]{color:#245f49;font-weight:650;border-bottom-color:#245f49;background:#f3f8f5}
+.ts-shared-register{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;overflow:hidden;background:#fff}
+.ts-shared-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px 8px;flex-shrink:0}
+.ts-shared-heading h3{font-size:16px;margin:0 0 3px}
+.ts-shared-register button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #c5d5cd;border-radius:7px;padding:7px 9px;background:#fff;color:#245f49;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.ts-shared-register button:not(:disabled):hover{background:#e8f3ec;border-color:#9bb9a7}
+.ts-shared-register button:focus-visible,.ts-shared-tabs button:focus-visible{outline:2px solid #699780;outline-offset:2px}
+.ts-shared-filters{padding:0 14px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #e2ebe5;flex-shrink:0}
+.ts-shared-search{position:relative;display:flex;align-items:center}
+.ts-shared-search svg{position:absolute;left:10px;color:#526b60;pointer-events:none}
+.ts-chat .ts-shared-search input{padding:9px 10px 9px 33px;font-size:13px}
+.ts-shared-selects{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.ts-shared-selects label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;font-size:11px;color:#526b60}
+.ts-shared-selects select{min-width:0;width:100%;font:inherit;font-size:12px;color:#18352c;background:#fff;padding:7px 6px;border:1px solid #c5d5cd;border-radius:6px}
+.ts-shared-register .ts-shared-clear{padding:7px 8px;flex-shrink:0;font-size:11px}
+.ts-shared-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b4c9bb transparent}
+.ts-shared-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:start;padding:12px 13px;gap:10px;border-bottom:1px solid #e5eee8}
+.ts-shared-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:#e6f1e9;color:#326b53}
+.ts-shared-icon.pdf{background:#fbedea;color:#aa443c}
+.ts-shared-row-details{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.ts-shared-row-details b{font-size:13px;line-height:1.35}
+.ts-shared-row-details small{line-height:1.45;color:#526b60}
+.ts-shared-row-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.ts-shared-row-actions button.primary{background:#245f49;border-color:#245f49;color:#fff}
+.ts-shared-row-actions button.primary:not(:disabled):hover{background:#194737}
+.ts-shared-empty{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:10px;padding:30px 18px;color:#526b60;font-size:13px;min-height:140px}
+.ts-shared-empty b{color:#18352c;overflow-wrap:anywhere}
+.ts-shared-pages{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #e2ebe5;background:#f7faf8;padding:8px 13px;flex:0 0 auto}
+@media(max-width:650px){
+ .ts-shared-tabs{padding:0 5px;gap:0}
+ .ts-shared-tabs button{font-size:12px;padding:9px 6px 7px}
+ .ts-shared-heading,.ts-shared-filters{padding-left:9px;padding-right:9px}
+ .ts-shared-row{grid-template-columns:30px minmax(0,1fr);padding:10px 9px;gap:8px}
+ .ts-shared-icon{width:30px;height:30px}
+ .ts-shared-row-actions{grid-column:2;justify-content:flex-start}
+ .ts-shared-pages{padding:8px 7px}
+ .ts-shared-pages button{padding:6px}
+}
