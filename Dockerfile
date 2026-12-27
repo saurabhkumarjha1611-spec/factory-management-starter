@@ -21,6 +21,8 @@ RUN npm run db:generate
 
 # Build API (dist/) and Web (dist/) with empty VITE_API_URL for same-origin /api requests
 ENV VITE_API_URL=""
+# Allow the TypeScript/Vite build to use swap on small (1 GB) VMs
+ENV NODE_OPTIONS="--max-old-space-size=2048"
 RUN npm run build
 
 FROM node:20-bookworm-slim AS runner
